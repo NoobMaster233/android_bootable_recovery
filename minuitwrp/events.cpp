@@ -558,7 +558,10 @@ static int vk_modify(struct ev *e, struct input_event *ev)
                 // We're in a touch release, although some devices will still send positions as well
                 e->mt_p.x = 0;
                 e->mt_p.y = 0;
-                touchReleaseOnNextSynReport = 1;
+                // Do not downgrade an ABS_MT_TRACKING_ID release (2) when
+                // this device reports TOUCH_MAJOR=0 later in the same frame.
+                if (touchReleaseOnNextSynReport == 0)
+                    touchReleaseOnNextSynReport = 1;
 #endif
             }
 #ifdef _EVENT_LOGGING
@@ -572,7 +575,10 @@ static int vk_modify(struct ev *e, struct input_event *ev)
                 // We're in a touch release, although some devices will still send positions as well
                 e->mt_p.x = 0;
                 e->mt_p.y = 0;
-                touchReleaseOnNextSynReport = 1;
+                // Do not downgrade an ABS_MT_TRACKING_ID release (2) when
+                // this device reports PRESSURE=0 later in the same frame.
+                if (touchReleaseOnNextSynReport == 0)
+                    touchReleaseOnNextSynReport = 1;
             }
 #ifdef _EVENT_LOGGING
             printf("EV: %s => EV_ABS  ABS_MT_PRESSURE  %d\n", e->deviceName, ev->value);
